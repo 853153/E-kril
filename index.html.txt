@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>One in a Krillion — Daily Game Starter</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --win: #22c55e;
+      --lose: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 1rem;
+    }
+
+    .container {
+      background-color: var(--card);
+      width: 100%;
+      max-width: 420px;
+      padding: 2rem 1.5rem;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      margin-bottom: 0.25rem;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Streak & Stats Bar */
+    .stats {
+      display: flex;
+      justify-content: space-around;
+      background: rgba(15, 23, 42, 0.6);
+      padding: 0.75rem;
+      border-radius: 10px;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-box span {
+      display: block;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .stat-box label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    /* Game Prompt Area */
+    .prompt-box {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 1.25rem;
+      border-radius: 12px;
+      margin-bottom: 1.25rem;
+      font-size: 1.1rem;
+      line-height: 1.5;
+    }
+
+    .options {
+      display: grid;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    button {
+      background-color: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s, background-color 0.2s;
+    }
+
+    button:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+      color: white;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .option-btn {
+      background-color: #334155;
+      color: var(--text);
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background-color: #475569;
+    }
+
+    /* Result & Countdown */
+    .result-panel {
+      display: none;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .result-message {
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .countdown {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .share-btn {
+      width: 100%;
+      background-color: var(--win);
+      color: #052e16;
+    }
+
+    .share-btn:hover {
+      background-color: #16a34a;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>One in a Krillion</h1>
+    <p class="subtitle" id="day-label">Day #1</p>
+
+    <div class="stats">
+      <div class="stat-box">
+        <span id="stat-streak">0</span>
+        <label>Streak</label>
+      </div>
+      <div class="stat-box">
+        <span id="stat-max">0</span>
+        <label>Best</label>
+      </div>
+      <div class="stat-box">
+        <span id="stat-played">0</span>
+        <label>Played</label>
+      </div>
+    </div>
+
+    <div class="prompt-box" id="prompt-text">
+      Loading today's challenge...
+    </div>
+
+    <div class="options" id="options-container"></div>
+
+    <div class="result-panel" id="result-panel">
+      <div class="result-message" id="result-message"></div>
+      <div class="countdown" id="countdown-timer">Next pick in 00:00:00</div>
+      <button class="share-btn" id="share-btn">Share Result</button>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. YOUR DAILY POOL (Replace with your own)
+    // ==========================================
+    const DAILY_POOL = [
+      {
+        prompt: "Which animal sleeps standing up?",
+        options: ["Horse", "Gorilla", "Penguin"],
+        answerIndex: 0
+      },
+      {
+        prompt: "Which planet spins clockwise?",
+        options: ["Mars", "Venus", "Neptune"],
+        answerIndex: 1
+      },
+      {
+        prompt: "Which fruit has seeds on the outside?",
+        options: ["Kiwi", "Strawberry", "Blueberry"],
+        answerIndex: 1
+      },
+      {
+        prompt: "What is the hardest natural substance on Earth?",
+        options: ["Quartz", "Titanium", "Diamond"],
+        answerIndex: 2
+      }
+    ];
+
+    // ==========================================
+    // 2. UTC DATE & SEED LOGIC
+    // ==========================================
+    // Epoch start date (YYYY-MM-DD in UTC) — sets Day #1
+    const EPOCH_UTC = Date.UTC(2026, 0, 1); // Jan 1, 2026
+    const MS_PER_DAY = 86400000;
+
+    function getTodayIndex() {
+      const now = new Date();
+      const todayUTC = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+      return Math.floor((todayUTC - EPOCH_UTC) / MS_PER_DAY);
+    }
+
+    // Deterministic seeded shuffle/picker so order isn't predictable
+    function getDailyItem(dayNumber) {
+      // Simple deterministic hash from dayNumber
+      const hash = Math.abs(Math.sin(dayNumber + 1) * 10000);
+      const index = Math.floor(hash) % DAILY_POOL.length;
+      return DAILY_POOL[index];
+    }
+
+    // ==========================================
+    // 3. LOCALSTORAGE STATE MANAGEMENT
+    // ==========================================
+    const STORAGE_KEY = "krillion_clone_v1";
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) return JSON.parse(saved);
+      return {
+        played: 0,
+        streak: 0,
+        maxStreak: 0,
+        lastPlayedDay: null,
+        lastWon: false
+      };
+    }
+
+    function saveState(state) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // ==========================================
+    // 4. GAME INITIALIZATION & UI
+    // ==========================================
+    const todayDay = getTodayIndex();
+    const todaysItem = getDailyItem(todayDay);
+    let state = loadState();
+
+    // Reset streak if the player missed yesterday
+    if (state.lastPlayedDay !== null && state.lastPlayedDay < todayDay - 1) {
+      state.streak = 0;
+      saveState(state);
+    }
+
+    function updateStatsUI() {
+      document.getElementById("day-label").textContent = `Day #${todayDay + 1}`;
+      document.getElementById("stat-streak").textContent = state.streak;
+      document.getElementById("stat-max").textContent = state.maxStreak;
+      document.getElementById("stat-played").textContent = state.played;
+    }
+
+    function renderGame() {
+      updateStatsUI();
+      document.getElementById("prompt-text").textContent = todaysItem.prompt;
+      const optionsContainer = document.getElementById("options-container");
+      optionsContainer.innerHTML = "";
+
+      const alreadyPlayed = state.lastPlayedDay === todayDay;
+
+      todaysItem.options.forEach((optionText, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = optionText;
+        btn.disabled = alreadyPlayed;
+
+        if (alreadyPlayed && idx === todaysItem.answerIndex) {
+          btn.style.backgroundColor = "var(--win)";
+          btn.style.color = "#052e16";
+        }
+
+        btn.addEventListener("click", () => handleGuess(idx));
+        optionsContainer.appendChild(btn);
+      });
+
+      if (alreadyPlayed) {
+        showResult(state.lastWon);
+      }
+    }
+
+    function handleGuess(selectedIndex) {
+      if (state.lastPlayedDay === todayDay) return;
+
+      const isWin = selectedIndex === todaysItem.answerIndex;
+      state.played += 1;
+      state.lastPlayedDay = todayDay;
+      state.lastWon = isWin;
+
+      if (isWin) {
+        state.streak += 1;
+        if (state.streak > state.maxStreak) {
+          state.maxStreak = state.streak;
+        }
+      } else {
+        state.streak = 0;
+      }
+
+      saveState(state);
+      renderGame();
+    }
+
+    function showResult(isWin) {
+      const panel = document.getElementById("result-panel");
+      const msg = document.getElementById("result-message");
+      panel.style.display = "block";
+
+      if (isWin) {
+        msg.textContent = "You found today's pick!";
+        msg.style.color = "var(--win)";
+      } else {
+        msg.textContent = `Missed it! Answer: ${todaysItem.options[todaysItem.answerIndex]}`;
+        msg.style.color = "var(--lose)";
+      }
+    }
+
+    // ==========================================
+    // 5. SHARE BUTTON & LIVE UTC COUNTDOWN
+    // ==========================================
+    document.getElementById("share-btn").addEventListener("click", () => {
+      const emoji = state.lastWon ? "🟩" : "🟥";
+      const shareText = `One in a Krillion #${todayDay + 1}\nResult: ${emoji}\nStreak: 🔥 ${state.streak}`;
+
+      navigator.clipboard.writeText(shareText).then(() => {
+        const btn = document.getElementById("share-btn");
+        btn.textContent = "Copied to Clipboard!";
+        setTimeout(() => (btn.textContent = "Share Result"), 2000);
+      });
+    });
+
+    function updateCountdown() {
+      const now = new Date();
+      const nextMidnightUTC = Date.UTC(
+        now.getUTCFullYear(),
+        now.getUTCMonth(),
+        now.getUTCDate() + 1
+      );
+      const diff = nextMidnightUTC - now.getTime();
+
+      const hours = String(Math.floor(diff / 3600000)).padStart(2, "0");
+      const mins = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+      const secs = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+
+      document.getElementById("countdown-timer").textContent =
+        `Next pick in ${hours}:${mins}:${secs} UTC`;
+    }
+
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+    renderGame();
+  </script>
+</body>
+</html>
